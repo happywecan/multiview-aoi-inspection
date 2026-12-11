@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+data/raw/
+*.mat
+*.rar
+*.zip
+.ipynb_checkpoints/
