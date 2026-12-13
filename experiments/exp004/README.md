@@ -1,7 +1,7 @@
 # exp004：Homelab 真實網路 `tc netem` 量測與 Link 模型比較
 
 - **日期**：2026-12-13
-- **執行者**：AGY（程式與實驗設計）／Claude（執行、檢查與解讀）
+- **執行者**：AGY（腳本與分析程式）／Claude（本機 Docker 執行、檢查與解讀）
 - **對應研究問題**：`src/sim.py` 中簡化的單一 FIFO `Link` 模型，與真實 Linux 核心網路堆疊（TCP + `tc tbf/netem`）在傳送 50 KB 畫面時的實際抵達時間差異有多大？
 
 ## 目的與假設
@@ -31,10 +31,15 @@ python src/exp004.py --input results/exp004/netem_raw.csv
 ```
 
 ## 結果
-只有 `Link` 模型的理論預測（[`results/exp004/summary.md`](../../results/exp004/summary.md)），尚無 Homelab 實測。
+本機兩個 Docker 容器＋`tc tbf/netem`（舊版 `setup_netem.sh`），24 組參數、每組 30 筆，共 720 筆。**不是實體網路，也不是 Homelab。**
+
+完整表格：[`results/exp004/summary.md`](../../results/exp004/summary.md)，原始資料：`results/exp004/netem_raw.csv`。
 
 ## 解讀
-待實測後填寫。
+和 `Link` 模型的差距主要來自三件事，詳見 exp005：
+- 量測端要等回應回來才送下一筆（封閉迴路），`Link` 模型假設固定間隔送出（開放迴路）。2 Mbps、150 ms 間隔下兩者不可比（217 ms 對 966 ms）。
+- 閒置 1 秒後 TCP 重新慢啟動，使部分組合多出數個往返。
+- 有丟包時 TCP 會重傳，`Link` 模型則直接丟掉整筆訊息。
 
 ## 限制
 1. 預設量測腳本使用 TCP（`SOCK_STREAM` + `TCP_NODELAY`）確保 50 KB 完整傳輸，與 `sim.Link` 整幀直接丟棄的抽象假設在封包遺失時語義不同；若改採 UDP 傳送 50 KB，則會因 IP 分片導致單一封包遺失放大為整幀遺失。

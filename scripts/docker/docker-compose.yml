@@ -1,0 +1,42 @@
+services:
+  server:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command:
+      - python3
+      - /app/scripts/netem/vm_server.py
+      - --host
+      - 0.0.0.0
+      - --port
+      - "5005"
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_ADMIN
+    networks:
+      - netem_net
+    restart: "no"
+
+  client:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command:
+      - sleep
+      - infinity
+    depends_on:
+      - server
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_ADMIN
+    networks:
+      - netem_net
+    restart: "no"
+
+networks:
+  netem_net:
+    driver: bridge
+    # 獨立內部網路：僅允許 client 與 server 互通，不連外網、不開放對外 port
+    internal: true
