@@ -145,7 +145,7 @@ def run(strategy: str, sc: Scenario, net: Net, pol: Policy, seed: int):
                     stale_drops += 1
         elif strategy == "ondemand":
             streak = streak + 1 if low[t] else 0
-            if low[t] and held is not None and now - held[0] * DT <= pol.reuse_max:
+            if low[t] and held is not None and held[1] <= now and now - held[0] * DT <= pol.reuse_max:
                 # 手上的補充畫面還夠新，直接沿用，不再請求
                 pred = fp[held[0]]
                 aois.append(now - held[0] * DT)
